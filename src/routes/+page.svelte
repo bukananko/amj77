@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { slot } from '#lib/slot/slotEngine.svelte.js';
@@ -9,6 +10,7 @@
 	import LiveWinnerFeed from '#lib/components/portal/LiveWinnerFeed.svelte';
 	import LiveRtpModal from '#lib/components/portal/LiveRtpModal.svelte';
 	import DepositModal from '#lib/components/portal/DepositModal.svelte';
+	import YearEndBonusModal from '#lib/components/portal/YearEndBonusModal.svelte';
 	import GameBannerArt from '#lib/components/portal/GameBannerArt.svelte';
 	import { motion } from '@humanspeak/svelte-motion';
 	import {
@@ -40,7 +42,21 @@
 	// State
 	let showRtpModal = $state(false);
 	let showDepositModal = $state(false);
+	let showYearEndModal = $state(false);
 	let selectedCategory = $state('SEMUA');
+
+	const YEAREND_SEEN_KEY = 'amj77_yearend_bonus_2026_seen';
+
+	onMount(() => {
+		try {
+			if (!window.sessionStorage.getItem(YEAREND_SEEN_KEY)) {
+				showYearEndModal = true;
+				window.sessionStorage.setItem(YEAREND_SEEN_KEY, '1');
+			}
+		} catch {
+			showYearEndModal = true;
+		}
+	});
 
 	interface GameItem {
 		id: GameId;
@@ -347,6 +363,10 @@
 	<DepositModal onClose={() => (showDepositModal = false)} />
 {/if}
 
+{#if showYearEndModal}
+	<YearEndBonusModal onClose={() => (showYearEndModal = false)} />
+{/if}
+
 <div class="min-h-screen bg-[#07090e] text-slate-100 flex flex-col selection:bg-amber-500 selection:text-black">
 	<!-- Top Sticky Portal Header -->
 	<header class="sticky top-0 z-40 bg-[#0a0d16]/90 border-b border-amber-500/30 backdrop-blur-md">
@@ -376,6 +396,19 @@
 			<!-- Center Action Badges -->
 			<div class="hidden md:flex items-center gap-2">
 				<button
+					type="button"
+					onclick={() => {
+						sound.playClick();
+						showYearEndModal = true;
+					}}
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black text-yellow-200 bg-gradient-to-r from-red-600/25 via-amber-500/20 to-yellow-500/20 hover:brightness-125 hover:scale-105 active:scale-95 border border-amber-400/50 transition-all cursor-pointer shadow-sm"
+				>
+					<Gift class="w-3.5 h-3.5 text-yellow-300 animate-bounce" />
+					<span>BONUS AKHIR TAHUN</span>
+				</button>
+
+				<button
+					type="button"
 					onclick={() => {
 						sound.playClick();
 						showRtpModal = true;
